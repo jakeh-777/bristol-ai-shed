@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Bristol AI Shed - Launch Event</title>
+  <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Urbanist', system-ui, -apple-system, sans-serif;
+      background: #faf8f5;
+      color: #2a2017;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    .deck {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s ease;
+      padding: 60px 80px;
+    }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .progress {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      height: 3px;
+      background: #b45309;
+      transition: width 0.4s ease;
+      z-index: 100;
+    }
+
+    .slide-counter {
+      position: fixed;
+      bottom: 16px;
+      right: 24px;
+      font-size: 13px;
+      color: #2a201780;
+      z-index: 100;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .slide-inner {
+      width: 100%;
+      max-width: 900px;
+      position: relative;
+    }
+
+    h1 {
+      font-size: 56px;
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -1.5px;
+      color: #2a2017;
+    }
+
+    h2 {
+      font-size: 42px;
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -1px;
+      color: #2a2017;
+      margin-bottom: 24px;
+    }
+
+    h3 {
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    p {
+      font-size: 18px;
+      line-height: 1.6;
+      color: #2a201799;
+    }
+
+    .accent { color: #b45309; }
+
+    .subtitle {
+      font-size: 22px;
+      font-weight: 300;
+      color: #2a2017b3;
+    }
+
+    .label {
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #b45309;
+      margin-bottom: 16px;
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid #2a20170d;
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+
+    .rule {
+      font-size: 24px;
+      font-weight: 600;
+      color: #2a2017;
+      padding: 12px 0;
+      border-bottom: 1px solid #2a20170a;
+    }
+
+    .rule:last-child { border-bottom: none; }
+
+    .rule-number {
+      color: #b45309;
+      font-weight: 700;
+      margin-right: 12px;
+    }
+
+    .agenda-item {
+      display: flex;
+      gap: 20px;
+      padding: 16px 0;
+      border-bottom: 1px solid #2a20170a;
+    }
+
+    .agenda-item:last-child { border-bottom: none; }
+
+    .agenda-time {
+      font-size: 14px;
+      font-weight: 700;
+      color: #b45309;
+      min-width: 50px;
+      padding-top: 2px;
+    }
+
+    .agenda-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #2a2017;
+    }
+
+    .agenda-desc {
+      font-size: 15px;
+      color: #2a201780;
+      margin-top: 4px;
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 20px;
+    }
+
+    .step-card {
+      background: #2a2017;
+      border-radius: 16px;
+      padding: 28px;
+      color: #fff;
+    }
+
+    .step-card h3 {
+      color: #fff;
+      font-size: 24px;
+      margin-bottom: 8px;
+    }
+
+    .step-card p {
+      color: rgba(255,255,255,0.7);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .step-num {
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: rgba(255,255,255,0.4);
+      margin-bottom: 12px;
+    }
+
+    .panel-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 20px;
+    }
+
+    .panelist-card {
+      background: #fff;
+      border: 1px solid #2a20170d;
+      border-radius: 16px;
+      padding: 28px;
+      text-align: center;
+    }
+
+    .panelist-name {
+      font-size: 18px;
+      font-weight: 700;
+      color: #2a2017;
+    }
+
+    .panelist-role {
+      font-size: 14px;
+      color: #2a201780;
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    .demo-cue {
+      font-size: 32px;
+      font-weight: 300;
+      color: #2a201780;
+    }
+
+    @media (max-width: 768px) {
+      .slide { padding: 40px 24px; }
+      h1 { font-size: 36px; }
+      h2 { font-size: 28px; }
+      .steps-grid, .panel-grid { grid-template-columns: 1fr; }
+      .rule { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="deck" id="deck">
+
+    <!-- Slide 1: Welcome -->
+    <div class="slide active" style="text-align: center;">
+      <div class="slide-inner" style="display: flex; flex-direction: column; align-items: center;">
+        <svg width="80" viewBox="0 0 100 90" fill="none" stroke="#b45309" stroke-width="1.3" stroke-linecap="round" style="margin-bottom: 24px;">
+          <path d="M10 45 L50 15 L90 45" />
+          <path d="M15 45 L15 85 L85 85 L85 45" />
+          <rect x="38" y="55" width="24" height="30" rx="1" />
+          <circle cx="57" cy="72" r="2" fill="#b45309" />
+          <circle cx="30" cy="30" r="2.5" fill="#b45309" />
+          <circle cx="50" cy="15" r="2.5" fill="#b45309" />
+          <circle cx="70" cy="30" r="2.5" fill="#b45309" />
+          <path d="M30 30 L20 30 L20 45" />
+          <path d="M70 30 L80 30 L80 45" />
+        </svg>
+        <h1>Welcome to the<br><span class="accent">Bristol AI Shed</span></h1>
+        <p class="subtitle" style="margin-top: 16px;">AI in Practice: What's Working for Businesses Today</p>
+        <p style="margin-top: 32px; font-size: 16px;">Wednesday 14 May 2026</p>
+      </div>
+    </div>
+
+    <!-- Slide 2: What is Shed? -->
+    <div class="slide">
+      <div class="slide-inner">
+        <div class="label">How we named it</div>
+        <h2>Why <span class="accent">Shed?</span></h2>
+        <p class="subtitle" style="margin-bottom: 36px;">We asked 75 synthetic respondents — three times. They told us.</p>
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-num">Round 01</div>
+            <h3>Three-way test</h3>
+            <p style="margin-top: 12px;">AI Collective <strong style="color: #fff;">92%</strong><br>AI Shed <strong style="color: #fff;">8%</strong><br>AI Garden <strong style="color: #fff;">0%</strong></p>
+            <p style="font-size: 13px; color: rgba(255,255,255,0.55); margin-top: 14px;">Garden eliminated.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">Round 02</div>
+            <h3>Add "Bristol" to Shed</h3>
+            <p style="margin-top: 12px;">Bristol AI Shed <strong style="color: #fff;">60%</strong><br>AI Collective <strong style="color: #fff;">40%</strong></p>
+            <p style="font-size: 13px; color: rgba(255,255,255,0.55); margin-top: 14px;">7.5× lift. The place beats the abstract.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">Round 03</div>
+            <h3>Final head-to-head</h3>
+            <p style="margin-top: 12px;">Bristol AI Shed <strong style="color: #fff;">100%</strong><br>AI Garden <strong style="color: #fff;">0%</strong></p>
+            <p style="font-size: 13px; color: rgba(255,255,255,0.55); margin-top: 14px;">Unanimous winner.</p>
+          </div>
+        </div>
+        <div style="margin-top: 32px; padding: 20px 24px; border-left: 3px solid #b45309; background: #fff; border-radius: 4px;">
+          <p style="font-style: italic; color: #2a2017; font-size: 17px; line-height: 1.5;">"I would scroll right past the Collective, but I would stop and look at the Shed."</p>
+          <p style="font-size: 13px; color: #2a201780; margin-top: 8px;">— Digital Twin respondent, Round 2</p>
+        </div>
+        <p style="font-size: 12px; color: #2a201766; margin-top: 16px; text-align: right; letter-spacing: 0.5px;">75 synthetic respondents &nbsp;·&nbsp; 3 rounds &nbsp;·&nbsp; OriginalVoices Digital Twins &nbsp;·&nbsp; Bristol marketing pros, 25–50</p>
+      </div>
+    </div>
+
+    <!-- Slide 3: Agenda -->
+    <div class="slide">
+      <div class="slide-inner">
+        <div class="label">Agenda</div>
+        <h2>Today's plan</h2>
+        <div class="agenda-item">
+          <div class="agenda-time">8:30</div>
+          <div>
+            <div class="agenda-title">Doors Open</div>
+            <div class="agenda-desc">Coffee, breakfast, settle in</div>
+          </div>
+        </div>
+        <div class="agenda-item">
+          <div class="agenda-time">9:00</div>
+          <div>
+            <div class="agenda-title">Welcome</div>
+            <div class="agenda-desc">Jake and Stephen introduce the community</div>
+          </div>
+        </div>
+        <div class="agenda-item">
+          <div class="agenda-time">9:30</div>
+          <div>
+            <div class="agenda-title">Panel: AI in Practice</div>
+            <div class="agenda-desc">Three experts on AI in business today</div>
+          </div>
+        </div>
+        <div class="agenda-item">
+          <div class="agenda-time">10:15</div>
+          <div>
+            <div class="agenda-title">The Shed + Networking</div>
+            <div class="agenda-desc">Two groups: beginners and builders</div>
+          </div>
+        </div>
+        <div class="agenda-item">
+          <div class="agenda-time">11:30</div>
+          <div>
+            <div class="agenda-title">Community Commitment</div>
+            <div class="agenda-desc">Lock in your takeaway</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 3: Rules -->
+    <div class="slide">
+      <div class="slide-inner">
+        <div class="label">House Rules</div>
+        <h2>How we do things here</h2>
+        <svg width="60" viewBox="0 0 80 120" fill="none" stroke="#b45309" stroke-width="1.3" stroke-linecap="round" style="position: absolute; top: 0; right: 0; opacity: 0.2;">
+          <path d="M40 10 Q15 10 12 40 Q10 60 28 72 L28 85" />
+          <path d="M40 10 Q65 10 68 40 Q70 60 52 72 L52 85" />
+          <path d="M28 85 L52 85" />
+          <path d="M30 90 L50 90" />
+          <path d="M32 95 L48 95" />
+          <path d="M36 95 L36 100 L44 100 L44 95" />
+          <path d="M35 78 L35 55 L40 45 L45 55 L45 78" />
+          <circle cx="40" cy="45" r="2.5" fill="#b45309" />
+          <circle cx="35" cy="55" r="2" fill="#b45309" />
+          <circle cx="45" cy="55" r="2" fill="#b45309" />
+          <path d="M35 55 L25 45" />
+          <path d="M45 55 L55 45" />
+          <circle cx="25" cy="45" r="2" fill="#b45309" />
+          <circle cx="55" cy="45" r="2" fill="#b45309" />
+        </svg>
+        <div style="margin-top: 32px;">
+          <div class="rule"><span class="rule-number">1.</span> Curiosity first.</div>
+          <div class="rule"><span class="rule-number">2.</span> No unsolicited selling.</div>
+          <div class="rule"><span class="rule-number">3.</span> No showing off.</div>
+          <div class="rule"><span class="rule-number">4.</span> No stupid questions.</div>
+          <div class="rule"><span class="rule-number">5.</span> Live messy demos over polished promos.</div>
+          <div class="rule"><span class="rule-number">6.</span> Be generous.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 4: About Jake -->
+    <div class="slide">
+      <div class="slide-inner">
+        <div class="label">Co-founder</div>
+        <h2>Jake Hewlett</h2>
+        <p>CEO and Co-founder of MindsetOS. Ex-Google. Building an AI-powered mindset coaching platform. Based in Bristol for 5 years.</p>
+      </div>
+    </div>
+
+    <!-- Slide 5: MindsetOS -->
+    <div class="slide">
+      <div class="slide-inner">
+        <div style="font-size: 32px; margin-bottom: 24px;"><span style="font-weight: 800;">Mindset</span><span style="font-weight: 300;">OS</span></div>
+        <h2>Your mindset is trainable.</h2>
+        <p>MindsetOS is a platform that maps how people think and helps them grow. It combines a mindset assessment with an AI coach, built on 20 years of performance psychology. We work with individuals and teams.</p>
+      </div>
+    </div>
+
+    <!-- Slide 6: How it works -->
+    <div class="slide">
+      <div class="slide-inner">
+        <div class="label">How it works</div>
+        <h2>Map. Coach. Master.</h2>
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-num">Step 1</div>
+            <h3>Map</h3>
+            <p>A mindset assessment that shows you how you think, not just who you are.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">Step 2</div>
+            <h3>Coach</h3>
+            <p>An AI coach that knows your profile and helps you work through real challenges.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">Step 3</div>
+            <h3>Master</h3>
+            <p>Guided learning with performance psychologist Ed Cornfield.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 7: Live demo -->
+    <div class="slide">
+      <div class="slide-inner" style="text-align: center; display: flex; flex-direction: column; align-items: center;">
+        <div style="font-size: 40px; margin-bottom: 32px;"><span style="font-weight: 800;">Mindset</span><span style="font-weight: 300;">OS</span></div>
+        <p class="demo-cue">Let me show you.</p>
+        <p style="font-size: 14px; color: #2a201740; margin-top: 16px;">Live demo</p>
+      </div>
+    </div>
+
+    <!-- Slide 8: About Stephen -->
+    <div class="slide">
+      <div class="slide-inner">
+        <!-- Stephen to customise this slide -->
+        <div class="label">Co-founder</div>
+        <h2>Stephen Honight</h2>
+        <p>Founder and CEO of Lmo7. CPG background (ex-Mars, LEGO, Unilever). Guest university lecturer. Based in Bristol for 13 years.</p>
+      </div>
+    </div>
+
+    <!-- Slide 10: Lmo7 -->
+    <div class="slide">
+      <div class="slide-inner">
+        <div class="label">Outside the Shed</div>
+        <svg viewBox="0 0 1500 350.05" xmlns="http://www.w3.org/2000/svg" style="width: 260px; height: auto; margin-bottom: 28px; display: block;" aria-label="Lmo7"><path fill="#2a2017" d="M994.79,134.58c7.35,12.92,11.03,29.17,11.03,48.78v159.83h-61.77v-155.41c0-13.4-3.43-23.45-10.3-30.15-6.86-6.7-16.51-10.05-28.93-10.05-14.06,0-24.93,4.5-32.6,13.48-7.68,8.99-11.52,21.82-11.52,38.48v143.65h-61.77v-155.41c0-13.4-3.43-23.45-10.3-30.15-6.86-6.7-16.51-10.05-28.93-10.05-14.06,0-24.93,4.5-32.6,13.48-7.68,8.99-11.52,21.82-11.52,38.48v143.65h-61.77V100.01h60.79v20.88c0,3.09,2.51,5.6,5.6,5.6,2,0,3.77-1.1,4.82-2.8,4.32-7,10.82-13.17,19.49-18.52,9.81-6.04,22.71-9.07,38.73-9.07,17.32,0,31.21,3.36,41.67,10.05,9.17,5.88,16.46,13.32,21.86,22.34,1.41,2.36,3.87,3.89,6.61,3.89s5.13-1.49,6.54-3.8c5.36-8.77,12.48-16.17,21.36-22.18,10.13-6.86,24.51-10.3,43.14-10.3,15.03,0,28.68,3.19,40.94,9.56,12.26,6.37,22.06,16.02,29.42,28.93ZM1252.91,0h0v55.89h176.18c3.43,0,6.2,2.78,6.2,6.2,0,1.07-.28,2.12-.81,3.06l-114.41,202.04c-6.54,11.45-10.79,21.66-12.75,30.64-1.96,8.99-2.94,19.85-2.94,32.6v12.75h62.75v-9.81c0-8.5.81-15.69,2.45-21.57,1.63-5.89,4.57-12.58,8.82-20.1l121.58-217.19V0h-247.09ZM1274.48,150.51c11.11,18.63,16.67,41.02,16.67,67.16v7.85c0,26.15-5.56,48.53-16.67,67.16-11.11,18.63-26.31,32.85-45.6,42.65-19.29,9.81-41.02,14.71-65.21,14.71s-45.92-4.91-65.2-14.71c-19.29-9.81-34.49-24.02-45.6-42.65-11.12-18.63-16.67-41.01-16.67-67.16v-7.85c0-26.14,5.55-48.53,16.67-67.16,11.11-18.63,26.3-32.85,45.6-42.65,19.28-9.81,41.01-14.71,65.2-14.71s45.92,4.91,65.21,14.71c19.28,9.81,34.48,24.02,45.6,42.65ZM1229.37,219.15c0-22.88-6.13-40.45-18.38-52.7-12.26-12.26-28.03-18.39-47.31-18.39s-34.65,6.13-47.07,18.39c-12.42,12.25-18.63,29.82-18.63,52.7v4.9c0,22.88,6.21,40.45,18.63,52.7,12.42,12.26,28.11,18.39,47.07,18.39s34.64-6.13,47.07-18.39c12.42-12.26,18.63-29.82,18.63-52.7v-4.9ZM438.31,281.09c0-1.07.28-2.12.81-3.06l114.41-202.04c6.54-11.45,10.79-21.66,12.75-30.64,1.96-8.99,2.94-19.85,2.94-32.6V0h-62.75v9.81c0,8.5-.81,15.69-2.45,21.57-1.63,5.89-4.57,12.58-8.82,20.1l-121.58,217.19v74.52h247.09v-55.89h-176.18c-3.43,0-6.2-2.78-6.2-6.2ZM240.23,192.24l71.6-127.92-68.72.27c-5.32.02-9.65-4.29-9.65-9.61V0H43.6L0,78.03h197.6c7.34,0,11.97,7.9,8.39,14.31l-53.35,95.31c-2.04,3.59-3.42,6.66-4.1,9.13-.32,1.17-.74,3.31-.89,7.17.15,3.47.57,5.6.9,6.79.68,2.46,2.05,5.52,4.06,9.07l69.07,123.38h90.15l-71.63-127.96c-2.16-3.81-2.93-6.02-3.21-7h0c-.1-.37-.43-1.75-.56-4.29.12-2.92.46-4.31.56-4.68.26-.97,1.04-3.16,3.23-7.02Z"/></svg>
+        <h2>AI-Native, <span class="accent">Agentic Commerce</span></h2>
+        <p class="subtitle" style="margin-bottom: 32px;">We help brands show up, get recommended, and convert in AI-mediated commerce — Rufus, ChatGPT shopping, AI Overviews.</p>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 24px;">
+          <div>
+            <div class="label" style="margin-bottom: 12px;">Where I've been</div>
+            <p style="color: #2a2017; font-weight: 600; font-size: 18px; line-height: 1.7;">LEGO &nbsp;·&nbsp; Mars &nbsp;·&nbsp; Unilever</p>
+          </div>
+          <div>
+            <div class="label" style="margin-bottom: 12px;">Who we work with now</div>
+            <p style="color: #2a2017; font-weight: 600; font-size: 18px; line-height: 1.7;">Haleon &nbsp;·&nbsp; Brown-Forman &nbsp;·&nbsp; Jack Daniel's &nbsp;·&nbsp; JTI</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 10: Panel intro -->
+    <div class="slide">
+      <div class="slide-inner">
+        <div class="label">Up next</div>
+        <h2>AI in Practice</h2>
+        <p class="subtitle" style="margin-bottom: 32px;">Three experts, different perspectives, one question: what's actually working?</p>
+        <div class="panel-grid">
+          <div class="panelist-card">
+            <div class="panelist-name">Ciaran Ellis</div>
+            <div class="panelist-role">Data Science & AI Business Lead, Lloyds Banking Group</div>
+          </div>
+          <div class="panelist-card">
+            <div class="panelist-name">Boss Tantanarungsee</div>
+            <div class="panelist-role">CEO & Co-founder, Vero Financial</div>
+          </div>
+          <div class="panelist-card">
+            <div class="panelist-name">Adele Fox</div>
+            <div class="panelist-role">Senior Lecturer for Marketing, UWE</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="progress" id="progress"></div>
+  <div class="slide-counter" id="counter"></div>
+
+  <script>
+    var current = 0;
+    var slides = document.querySelectorAll('.slide');
+    var progress = document.getElementById('progress');
+    var counter = document.getElementById('counter');
+
+    function go(n) {
+      if (n < 0) n = 0;
+      if (n > slides.length - 1) n = slides.length - 1;
+      slides[current].classList.remove('active');
+      current = n;
+      slides[current].classList.add('active');
+      progress.style.width = (current / (slides.length - 1)) * 100 + '%';
+      counter.textContent = (current + 1) + ' / ' + slides.length;
+    }
+
+    function next() { go(current + 1); }
+    function prev() { go(current - 1); }
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'ArrowRight' || e.key === ' ') {
+        e.preventDefault();
+        next();
+      }
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        prev();
+      }
+    });
+
+    var touchStartX = 0;
+    document.addEventListener('touchstart', function(e) {
+      touchStartX = e.touches[0].clientX;
+    });
+    document.addEventListener('touchend', function(e) {
+      var delta = touchStartX - e.changedTouches[0].clientX;
+      if (delta > 50) next();
+      if (delta < -50) prev();
+    });
+
+    go(0);
+  </script>
+
+</body>
+</html>
